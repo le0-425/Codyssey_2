@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>원데이 클라스 - 나만의 취미 탐색</title>
+  
+  <!-- Pretendard Font CDN -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F7F4EE',
+            charcoal: '#222222',
+            subtext: '#8A8580',
+            coral: '#F27A5E',
+            terracotta: '#D98466',
+            sage: '#A8C3A0',
+            lavender: '#C9B8DE',
+            butter: '#F6D58E',
+            sleeve: '#EDE4D8',
+            reader: '#2E2E2E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 기본 설정 및 스크롤 방지 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #EAE5DC;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #222222;
+      overflow: hidden;
+    }
+
+    /* 데스크톱에서는 9:16 비율 중앙 배치, 모바일에서는 100% 풀스크린 */
+    .app-viewport {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: #F7F4EE;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .app-container {
+        width: 405px;
+        height: min(720px, 94vh);
+        border-radius: 36px;
+        box-shadow: 0 24px 60px -12px rgba(34, 34, 34, 0.14), 0 0 1px 1px rgba(34, 34, 34, 0.04);
+      }
+    }
+
+    /* 스프링 물리 탄성 애니메이션 */
+    .spring-card {
+      transition: transform 0.54s cubic-bezier(0.32, 1.32, 0.52, 1),
+                  height 0.46s cubic-bezier(0.32, 1.28, 0.52, 1),
+                  box-shadow 0.35s ease,
+                  filter 0.2s ease,
+                  opacity 0.28s ease;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform, height;
+      touch-action: none;
+    }
+
+    .spring-card.is-dragging {
+      transition: none !important;
+    }
+
+    /* 지갑 내 대기 카드 미세 호버 피드백 */
+    .spring-card.unselected-card:hover {
+      filter: brightness(1.03);
+    }
+
+    /* 3D 카드 앞면/뒷면 플립 레이어 */
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .card-front {
+      transform: rotateY(0deg);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 리더기 미선택 시 부드러운 흔들림 피드백 */
+    @keyframes readerShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      68% { transform: translateX(-3px); }
+      85% { transform: translateX(3px); }
+    }
+
+    .reader-shake {
+      animation: readerShake 0.38s ease-in-out;
+    }
+
+    /* 카드 슬리브 매끄러운 매트 질감 (스티치 없음) */
+    .card-sleeve-front {
+      background: linear-gradient(180deg, #F1E9DE 0%, #E7DDD0 100%);
+      border-radius: 24px;
+      box-shadow: 0 14px 28px -6px rgba(84, 72, 58, 0.14),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .card-sleeve-back {
+      background-color: #E3D8C9;
+      border-radius: 24px;
+    }
+
+    /* 슬리브 상단 중앙 엄지 노치(Thumb Cutout) - 배경색과 자연스럽게 어우러지는 반원 홈 */
+    .sleeve-notch {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 20px;
+      background-color: #F7F4EE;
+      border-bottom-left-radius: 34px;
+      border-bottom-right-radius: 34px;
+      box-shadow: inset 0 -2px 4px rgba(84, 72, 58, 0.06);
+      z-index: 2;
+    }
+
+    /* 리더기 단말기 입체감 */
+    .card-reader-body {
+      background: linear-gradient(180deg, #3A3A3A 0%, #262626 100%);
+      border-radius: 22px;
+      box-shadow: 0 14px 26px -6px rgba(34, 34, 34, 0.28),
+                  inset 0 1.5px 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .card-slot-slit {
+      background: #141414;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85),
+                  0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* 코랄 LED 펄스 */
+    @keyframes ledPulse {
+      0%, 100% {
+        box-shadow: 0 0 6px 1px rgba(242, 122, 94, 0.75);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 12px 3px rgba(242, 122, 94, 0.95);
+        transform: scale(1.15);
+      }
+    }
+
+    .led-active {
+      animation: ledPulse 1.4s infinite ease-in-out;
+    }
+
+    .led-success {
+      background-color: #6EE7B7 !important;
+      box-shadow: 0 0 14px 4px rgba(110, 231, 183, 0.9) !important;
+    }
+
+    /* 화살표 바운스 */
+    @keyframes arrowFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    .arrow-float {
+      animation: arrowFloat 1.6s infinite ease-in-out;
+    }
+
+    /* 커스텀 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 카드 표면 은은한 광택 */
+    .card-surface {
+      box-shadow: 0 -3px 12px rgba(34, 34, 34, 0.08),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <main class="app-container" id="appContainer">
+      
+      <!-- 1. 상단 상태 표시줄 (Status Bar) -->
+      <header class="w-full px-6 pt-3 pb-1 flex items-center justify-between text-[13px] font-semibold text-charcoal shrink-0 z-30">
+        <span class="tracking-tight">10:30</span>
+        <div class="flex items-center gap-1.5">
+          <!-- 시그널 아이콘 -->
+          <svg class="w-4 h-3.5 text-charcoal" viewBox="0 0 18 14" fill="currentColor">
+            <rect x="1" y="9" width="2.6" height="4" rx="1" />
+            <rect x="5" y="6.5" width="2.6" height="6.5" rx="1" />
+            <rect x="9" y="4" width="2.6" height="9" rx="1" />
+            <rect x="13" y="1" width="2.6" height="12" rx="1" />
+          </svg>
+          <span class="text-[11px] font-bold tracking-tight">5G</span>
+          <!-- 배터리 아이콘 -->
+          <div class="flex items-center">
+            <div class="w-[22px] h-[11px] border-[1.5px] border-charcoal rounded-[3.5px] p-[1.5px] flex items-center">
+              <div class="w-full h-full bg-charcoal rounded-[1.5px]"></div>
+            </div>
+            <div class="w-[1.5px] h-[4px] bg-charcoal rounded-r-full ml-[1px]"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. 앱 헤더 (로고 & 검색 아이콘) -->
+      <nav class="w-full px-6 pt-2 pb-2 flex items-center justify-between shrink-0 z-30">
+        <button onclick="resetToHome()" class="flex items-center gap-1.5 focus:outline-none group">
+          <span class="text-[20px] font-extrabold tracking-tight text-charcoal">원데이 클라스</span>
+          <!-- 코랄 티켓 아이콘 -->
+          <svg class="w-[22px] h-[16px] text-coral transform -rotate-12 transition-transform group-hover:rotate-0" viewBox="0 0 24 18" fill="currentColor">
+            <path d="M2 0C0.89543 0 0 0.89543 0 2V6.17157C1.16519 6.58367 2 7.69378 2 9C2 10.3062 1.16519 11.4163 0 11.8284V16C0 17.1046 0.89543 18 2 18H22C23.1046 18 24 17.1046 24 16V11.8284C22.8348 11.4163 22 10.3062 22 9C22 7.69378 22.8348 6.58367 24 6.17157V2C24 0.89543 23.1046 0 22 0H2ZM7 4.5C7.55228 4.5 8 4.94772 8 5.5V6.5C8 7.05228 7.55228 7.5 7 7.5C6.44772 7.5 6 7.05228 6 6.5V5.5C6 4.94772 6.44772 4.5 7 4.5ZM7 10.5C7.55228 10.5 8 10.9477 8 11.5V12.5C8 13.0523 7.55228 13.5 7 13.5C6.44772 13.5 6 13.0523 6 12.5V11.5C6 10.9477 6.44772 10.5 7 10.5Z" />
+          </svg>
+        </button>
+
+        <button onclick="toggleSearchOverlay(true)" aria-label="클래스 검색" class="p-2 -mr-2 rounded-full hover:bg-black/5 active:scale-95 transition">
+          <svg class="w-[22px] h-[22px] text-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"></line>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- 메인 화면 콘텐츠 영역 (탭 전환 가능) -->
+      <div id="mainContentArea" class="flex-1 flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- [뷰 1] 카테고리 홈 (지갑 & 카드 리더기 인터랙션) -->
+        <section id="view-wallet" class="w-full h-full flex flex-col justify-between px-6 pt-2 pb-4">
+          
+          <!-- 3. 헤드라인 안내 문구 -->
+          <div class="shrink-0 mt-1">
+            <h1 class="text-[25px] leading-[1.32] font-extrabold tracking-tight text-charcoal">
+              오늘, 어떤 배움을<br />
+              시작해볼까요?
+            </h1>
+            <p id="walletGuideSubtext" class="text-[13.5px] font-medium text-subtext mt-1.5">
+              카드를 터치해 인기·할인 클래스를 확인해보세요
+            </p>
+          </div>
+
+          <!-- 4. 인터랙티브 카드 슬리브 & 4단 계단식 카드 -->
+          <div class="relative w-full flex-1 flex flex-col items-center justify-end pb-3 select-none" id="walletStage">
+            
+            <!-- 지갑 뒷면 레이어 -->
+            <div class="relative w-[280px] h-[238px] card-sleeve-back">
+              
+              <!-- 카드 스택 컨테이너 (4단 계단 수납 및 플립 시 전면 확장) -->
+              <div id="cardsContainer" class="absolute inset-x-3 top-0 h-[238px]" style="clip-path: inset(-300px -40px 2px -40px round 0 0 24px 24px);">
+                <!-- 자바스크립트로 4장의 카드가 동적 렌더링됨 -->
+              </div>
+
+              <!-- 지갑 앞면 포켓 레이어 (매끈한 베이지 슬리브 + 중앙 노치) -->
+              <div class="absolute inset-x-0 bottom-0 h-[112px] card-sleeve-front z-20 pointer-events-none">
+                <div class="sleeve-notch"></div>
+                <!-- 은은한 브랜드 음각 텍스트 -->
+                <div class="w-full h-full flex items-end justify-center pb-3.5">
+                  <span class="text-[10.5px] font-semibold tracking-[0.18em] text-[#B5A99A]">ONEDAY WALLET</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 5. 카드 리더기 단말기 (하단 내비게이션 바로 위) -->
+          <div class="shrink-0 w-full flex flex-col items-center mb-1 z-30">
+            <div id="cardReader" onclick="handleReaderClick()" class="w-[276px] card-reader-body px-5 pt-2.5 pb-3.5 cursor-pointer active:scale-[0.99] transition-transform relative overflow-hidden">
+              
+              <!-- 투입구 방향 화살표 -->
+              <div class="flex justify-center mb-1">
+                <svg class="w-4 h-4 text-white/70 arrow-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+              </div>
+
+              <!-- 가로 카드 투입구 슬릿 -->
+              <div id="readerSlot" class="w-full h-[9px] rounded-full card-slot-slit relative flex items-center justify-center">
+                <!-- 카드 삽입 시 클리핑 연출용 하이라이트 -->
+                <div id="slotGlow" class="w-3/4 h-[2px] bg-coral/0 rounded-full transition-all duration-300"></div>
+              </div>
+
+              <!-- 코랄 LED 표시등 & 상태 안내 디스플레이 -->
+              <div class="mt-2.5 flex items-center justify-center gap-2">
+                <span id="readerLed" class="w-2 h-2 rounded-full bg-coral/50 inline-block shrink-0 transition-all"></span>
+                <span id="readerDisplayText" class="text-[12.5px] font-semibold tracking-tight text-white/85">
+                  카드를 선택 후 리더기를 터치하세요
+                </span>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <!-- [뷰 2] 카드 삽입 후 이동하는 카테고리 클래스 목록 화면 -->
+        <section id="view-class-list" class="hidden w-full h-full flex flex-col bg-cream z-20">
+          <!-- 상단 뒤로가기 및 카테고리 헤더 -->
+          <div class="px-6 pt-2 pb-3 flex items-center justify-between border-b border-black/5 shrink-0">
+            <button onclick="returnToWallet()" class="flex items-center gap-1.5 text-[13.5px] font-bold text-charcoal hover:text-coral transition py-1">
+              <span>← 지갑으로 돌아가기</span>
+            </button>
+            <span id="categoryBadge" class="px-3 py-1 rounded-full text-[12px] font-bold text-white bg-terracotta">
+              도자기
+            </span>
+          </div>
+
+          <!-- 카테고리 타이틀 -->
+          <div class="px-6 pt-4 pb-2 shrink-0">
+            <h2 id="categoryListTitle" class="text-[21px] font-extrabold text-charcoal tracking-tight">
+              인기 도자기 원데이 클래스
+            </h2>
+            <p id="categoryListSub" class="text-[12.5px] text-subtext mt-0.5">
+              초보자도 손쉽게 완성하는 나만의 작품
+            </p>
+          </div>
+
+          <!-- 클래스 카드 리스트 (스크롤 영역) -->
+          <div id="classCardsList" class="flex-1 overflow-y-auto no-scrollbar px-6 py-2 space-y-3.5 pb-6">
+            <!-- JS로 클래스 목록 렌더링 -->
+          </div>
+        </section>
+
+        <!-- [뷰 3] 내 주변 탭 프리뷰 -->
+        <section id="view-nearby" class="hidden w-full h-full flex flex-col px-6 pt-2 pb-4 overflow-y-auto no-scrollbar">
+          <h2 class="text-[22px] font-extrabold text-charcoal tracking-tight">내 주변 공방</h2>
+          <p class="text-[13px] text-subtext mt-0.5 mb-4">현재 위치 반경 2km 이내 인기 스튜디오</p>
+
+          <!-- 미니멀 지도 일러스트 카드 -->
+          <div class="w-full h-[180px] rounded-[22px] bg-[#ECE6DC] relative overflow-hidden mb-4 border border-black/5 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full opacity-60" viewBox="0 0 320 180" fill="none">
+              <path d="M-10 40 Q 90 60, 160 30 T 340 50" stroke="#FFFFFF" stroke-width="10" />
+              <path d="M40 -10 Q 70 90, 50 190" stroke="#FFFFFF" stroke-width="8" />
+              <path d="M210 -10 Q 190 95, 240 190" stroke="#FFFFFF" stroke-width="12" />
+              <path d="M-10 130 L 340 115" stroke="#FFFFFF" stroke-width="7" />
+            </svg>
+            <!-- 핀 마커 1 -->
+            <div class="absolute top-10 left-16 flex flex-col items-center">
+              <span class="px-2.5 py-1 rounded-full bg-charcoal text-white text-[11px] font-bold shadow-md">흙내음 도예 350m</span>
+              <div class="w-2.5 h-2.5 rounded-full bg-coral border-2 border-white mt-1"></div>
+            </div>
+            <!-- 핀 마커 2 -->
+            <div class="absolute bottom-9 right-12 flex flex-col items-center">
+              <span class="px-2.5 py-1 rounded-full bg-white text-charcoal text-[11px] font-bold shadow-md">아틀리에 봄 620m</span>
+              <div class="w-2.5 h-2.5 rounded-full bg-terracotta border-2 border-white mt-1"></div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-[18px] bg-white shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-terracotta">도자기 · 도보 5분</span>
+                <h3 class="text-[15px] font-bold text-charcoal mt-0.5">흙내음 물레 & 핸드빌딩 공방</h3>
+                <p class="text-[12px] text-subtext mt-0.5">오늘 14:00 잔여 2석 · 45,000원</p>
+              </div>
+              <button onclick="showToast('예약 페이지로 이동합니다')" class="px-3.5 py-2 rounded-xl bg-cream text-charcoal text-[12px] font-bold hover:bg-coral hover:text-white transition">예약</button>
+            </div>
+            <div class="p-4 rounded-[18px] bg-white shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-[#6E9465]">요리 · 도보 8분</span>
+                <h3 class="text-[15px] font-bold text-charcoal mt-0.5">메종 드 키친 생면 파스타</h3>
+                <p class="text-[12px] text-subtext mt-0.5">오늘 16:30 잔여 1석 · 58,000원</p>
+              </div>
+              <button onclick="showToast('예약 페이지로 이동합니다')" class="px-3.5 py-2 rounded-xl bg-cream text-charcoal text-[12px] font-bold hover:bg-coral hover:text-white transition">예약</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- [뷰 4] 찜 목록 탭 프리뷰 -->
+        <section id="view-saved" class="hidden w-full h-full flex flex-col px-6 pt-2 pb-4 overflow-y-auto no-scrollbar">
+          <h2 class="text-[22px] font-extrabold text-charcoal tracking-tight">찜한 클래스</h2>
+          <p class="text-[13px] text-subtext mt-0.5 mb-4">관심 등록한 원데이 클래스를 모아봤어요</p>
+          <div id="savedListContainer" class="space-y-3 flex-1">
+            <!-- JS로 찜 항목 렌더링 -->
+          </div>
+        </section>
+
+        <!-- [뷰 5] MY 탭 프리뷰 -->
+        <section id="view-my" class="hidden w-full h-full flex flex-col px-6 pt-2 pb-4 overflow-y-auto no-scrollbar">
+          <div class="flex items-center gap-3.5 py-3">
+            <div class="w-14 h-14 rounded-full bg-sleeve flex items-center justify-center text-[20px] font-extrabold text-charcoal">
+              지민
+            </div>
+            <div>
+              <h2 class="text-[19px] font-extrabold text-charcoal">김지민님</h2>
+              <p class="text-[12.5px] text-subtext">이번 달 수강 완료 2회 · 보유 쿠폰 1장</p>
+            </div>
+          </div>
+
+          <div class="mt-3 p-4 rounded-[20px] bg-white shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[12px] font-bold text-coral bg-coral/10 px-2.5 py-1 rounded-full">다가오는 예약</span>
+              <span class="text-[12px] text-subtext">D-3</span>
+            </div>
+            <div>
+              <h3 class="text-[15px] font-bold text-charcoal">나만의 감성 도자기 머그컵 만들기</h3>
+              <p class="text-[12.5px] text-subtext mt-1">12월 11일(금) 오후 2:00 · 성수 스튜디오</p>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-white rounded-[20px] divide-y divide-black/5 shadow-sm">
+            <button onclick="showToast('수강 내역을 확인합니다')" class="w-full px-4 py-3.5 flex items-center justify-between text-[14px] font-semibold text-charcoal">
+              <span>예약 및 결제 내역</span>
+              <span class="text-subtext">›</span>
+            </button>
+            <button onclick="showToast('보유 쿠폰 1장이 있습니다')" class="w-full px-4 py-3.5 flex items-center justify-between text-[14px] font-semibold text-charcoal">
+              <span>쿠폰함</span>
+              <span class="text-coral font-bold text-[13px]">1장</span>
+            </button>
+            <button onclick="showToast('고객센터로 연결합니다')" class="w-full px-4 py-3.5 flex items-center justify-between text-[14px] font-semibold text-charcoal">
+              <span>공지사항 및 고객센터</span>
+              <span class="text-subtext">›</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 6. 하단 내비게이션 바 (흰색 배경, 4개 아이콘 & 라벨, 홈 인디케이터) -->
+      <footer class="w-full bg-white border-t border-black/[0.06] pt-2.5 pb-2 px-4 shrink-0 z-30">
+        <div class="grid grid-cols-4 items-center">
+          
+          <!-- 탭 1: 카테고리 -->
+          <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 text-coral transition-colors">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
+              <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+            </svg>
+            <span class="text-[11px] font-bold tracking-tight">카테고리</span>
+          </button>
+
+          <!-- 탭 2: 내 주변 -->
+          <button onclick="switchTab('nearby')" data-tab="nearby" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 text-subtext hover:text-charcoal transition-colors">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span class="text-[11px] font-semibold tracking-tight">내 주변</span>
+          </button>
+
+          <!-- 탭 3: 찜 -->
+          <button onclick="switchTab('saved')" data-tab="saved" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 text-subtext hover:text-charcoal transition-colors">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span class="text-[11px] font-semibold tracking-tight">찜</span>
+          </button>
+
+          <!-- 탭 4: MY -->
+          <button onclick="switchTab('my')" data-tab="my" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 text-subtext hover:text-charcoal transition-colors">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="text-[11px] font-semibold tracking-tight">MY</span>
+          </button>
+
+        </div>
+
+        <!-- 홈 인디케이터 바 -->
+        <div class="w-full flex justify-center mt-2">
+          <div class="w-[120px] h-[4px] bg-charcoal/80 rounded-full"></div>
+        </div>
+      </footer>
+
+      <!-- 검색 오버레이 모달 -->
+      <div id="searchOverlay" class="hidden absolute inset-0 bg-cream z-40 flex flex-col px-6 pt-12 pb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="flex-1 flex items-center bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-black/5">
+            <svg class="w-4 h-4 text-subtext mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"></line>
+            </svg>
+            <input id="searchInput" type="text" placeholder="도자기, 파스타, 오일파스텔 검색..." class="w-full bg-transparent text-[14px] text-charcoal placeholder-subtext focus:outline-none" oninput="filterSearchResults(this.value)" />
+          </div>
+          <button onclick="toggleSearchOverlay(false)" class="text-[14px] font-bold text-charcoal px-2 py-1">닫기</button>
+        </div>
+
+        <div class="mt-5">
+          <p class="text-[12px] font-bold text-subtext mb-2.5">추천 키워드</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="quickSearch('도자기')" class="px-3 py-1.5 rounded-full bg-white text-[12.5px] font-semibold text-charcoal shadow-sm hover:bg-terracotta hover:text-white transition">#도자기 물레</button>
+            <button onclick="quickSearch('요리')" class="px-3 py-1.5 rounded-full bg-white text-[12.5px] font-semibold text-charcoal shadow-sm hover:bg-sage hover:text-white transition">#홈쿠킹</button>
+            <button onclick="quickSearch('드로잉')" class="px-3 py-1.5 rounded-full bg-white text-[12.5px] font-semibold text-charcoal shadow-sm hover:bg-lavender hover:text-white transition">#오일파스텔</button>
+            <button onclick="quickSearch('베이킹')" class="px-3 py-1.5 rounded-full bg-white text-[12.5px] font-semibold text-charcoal shadow-sm hover:bg-butter hover:text-charcoal transition">#휘낭시에</button>
+          </div>
+        </div>
+
+        <div id="searchResultsList" class="mt-5 flex-1 overflow-y-auto no-scrollbar space-y-3"></div>
+      </div>
+
+      <!-- 토스트 알림 메시지 -->
+      <div id="toastMessage" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-24 left-1/2 -translate-x-1/2 bg-charcoal/90 text-white text-[12.5px] font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap z-50">
+        알림 메시지
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * 카테고리 카드 및 클래스 데이터 정의 (인기 클래스 & 할인 클래스 포함)
+     */
+    const CATEGORIES = [
+      {
+        id: 'pottery',
+        name: '도자기',
+        subtitle: '손끝으로 빚는 따뜻한 그릇',
+        color: '#D98466',
+        textColor: '#FFFFFF',
+        popularClass: {
+          title: '나만의 감성 물레 도자기 & 머그컵',
+          studio: '성수 · 도자공방 온기',
+          rating: '4.9',
+          reviews: 328,
+          price: '45,000원'
+        },
+        discountClass: {
+          title: '초보자 환영! 핀칭 파스타볼 만들기',
+          studio: '연남 · 흙과나무 아틀리에',
+          discountRate: '20%',
+          originalPrice: '42,000원',
+          salePrice: '33,600원'
+        },
+        // 흰색 라인 항아리 아이콘
+        iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3h6"/>
+          <path d="M10 3v2.5c0 .8-.5 1.5-1.2 1.9C7.1 8.4 6 10.3 6 12.5 6 16.5 8.5 20 12 20s6-3.5 6-7.5c0-2.2-1.1-4.1-2.8-5.1-.7-.4-1.2-1.1-1.2-1.9V3"/>
+          <path d="M7.5 13h9"/>
+        </svg>`,
+        // 카드 우측 대형 워터마크 일러스트
+        largeArtSvg: `<svg class="w-12 h-12 opacity-25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 3h7"/>
+          <path d="M10 3v2.5c0 .8-.5 1.5-1.2 1.9C7.1 8.4 6 10.3 6 12.5 6 16.5 8.5 20 12 20s6-3.5 6-7.5c0-2.2-1.1-4.1-2.8-5.1-.7-.4-1.2-1.1-1.2-1.9V3"/>
+          <path d="M6.8 11.5c3.5 1.2 6.9 1.2 10.4 0"/>
+          <path d="M7.2 15c3.2 1 6.4 1 9.6 0"/>
+        </svg>`,
+        classes: [
+          { id: 'p1', title: '나만의 감성 물레 도자기 & 머그컵', studio: '성수 · 도자공방 온기', rating: '4.9', reviews: 328, price: '45,000원', tag: '🔥 인기' },
+          { id: 'p2', title: '초보자 환영! 핀칭 파스타볼 만들기', studio: '연남 · 흙과나무 아틀리에', rating: '4.8', reviews: 194, price: '33,600원', originalPrice: '42,000원', tag: '🏷️ 20% 할인' },
+          { id: 'p3', title: '커플 추천 핸드빌딩 브런치 플레이트', studio: '한남 · 스튜디오 세라믹', rating: '5.0', reviews: 112, price: '50,000원', tag: '신규' }
+        ]
+      },
+      {
+        id: 'cooking',
+        name: '요리',
+        subtitle: '미식의 즐거움을 배우는 시간',
+        color: '#A8C3A0',
+        textColor: '#FFFFFF',
+        popularClass: {
+          title: '이탈리아 현지 레시피 생면 라구 파스타',
+          studio: '망원 · 메종 드 키친',
+          rating: '4.9',
+          reviews: 245,
+          price: '58,000원'
+        },
+        discountClass: {
+          title: '정갈한 일본 가정식 한상차림 쿠킹',
+          studio: '서촌 · 소담 식탁',
+          discountRate: '15%',
+          originalPrice: '52,000원',
+          salePrice: '44,200원'
+        },
+        // 흰색 라인 냄비/프라이팬 아이콘
+        iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11h12v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4z"/>
+          <path d="M16 12h5"/>
+          <path d="M7 7v1.5"/>
+          <path d="M10 6v2.5"/>
+          <path d="M13 7v1.5"/>
+        </svg>`,
+        largeArtSvg: `<svg class="w-12 h-12 opacity-25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11h13v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-4z"/>
+          <path d="M16 12h5"/>
+          <path d="M7 6.5v2"/>
+          <path d="M10 5.5v3"/>
+          <path d="M13 6.5v2"/>
+        </svg>`,
+        classes: [
+          { id: 'c1', title: '이탈리아 현지 레시피 생면 라구 파스타', studio: '망원 · 메종 드 키친', rating: '4.9', reviews: 245, price: '58,000원', tag: '🔥 인기' },
+          { id: 'c2', title: '정갈한 일본 가정식 한상차림 쿠킹', studio: '서촌 · 소담 식탁', rating: '4.8', reviews: 163, price: '44,200원', originalPrice: '52,000원', tag: '🏷️ 15% 할인' },
+          { id: 'c3', title: '제철 식재료로 만드는 프렌치 브런치', studio: '압구정 · 테이블 르봉', rating: '4.9', reviews: 89, price: '65,000원', tag: '주말특강' }
+        ]
+      },
+      {
+        id: 'drawing',
+        name: '드로잉',
+        subtitle: '색채로 채우는 나만의 휴식',
+        color: '#C9B8DE',
+        textColor: '#FFFFFF',
+        popularClass: {
+          title: '초보자를 위한 오일파스텔 풍경화 원데이',
+          studio: '연희 · 아뜰리에 루미에르',
+          rating: '4.9',
+          reviews: 410,
+          price: '38,000원'
+        },
+        discountClass: {
+          title: '나이프로 그리는 감성 아크릴 텍스처화',
+          studio: '성수 · 팔레트 스튜디오',
+          discountRate: '25%',
+          originalPrice: '44,000원',
+          salePrice: '33,000원'
+        },
+        // 흰색 라인 팔레트 아이콘
+        iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>`,
+        largeArtSvg: `<svg class="w-12 h-12 opacity-25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r="1" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r="1" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>`,
+        classes: [
+          { id: 'd1', title: '초보자를 위한 오일파스텔 풍경화 원데이', studio: '연희 · 아뜰리에 루미에르', rating: '4.9', reviews: 410, price: '38,000원', tag: '🔥 인기' },
+          { id: 'd2', title: '나이프로 그리는 감성 아크릴 텍스처화', studio: '성수 · 팔레트 스튜디오', rating: '4.8', reviews: 215, price: '33,000원', originalPrice: '44,000원', tag: '🏷️ 25% 할인' },
+          { id: 'd3', title: '반려동물 수채화 초상화 클래스', studio: '합정 · 드로잉 룸', rating: '5.0', reviews: 142, price: '40,000원', tag: '선물추천' }
+        ]
+      },
+      {
+        id: 'baking',
+        name: '베이킹',
+        subtitle: '달콤한 버터 향이 가득한 오븐',
+        color: '#F6D58E',
+        textColor: '#222222',
+        popularClass: {
+          title: '겉바속촉 고메버터 휘낭시에 4종 구움과자',
+          studio: '망원 · 오븐의 온도',
+          rating: '4.9',
+          reviews: 382,
+          price: '48,000원'
+        },
+        discountClass: {
+          title: '프랑스 정통 바닐라 까눌레 & 마들렌',
+          studio: '성수 · 르 쁘띠 오븐',
+          discountRate: '20%',
+          originalPrice: '46,000원',
+          salePrice: '36,800원'
+        },
+        // 라인 크루아상 아이콘
+        iconSvg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.6 13.11l5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11z"/>
+          <path d="M10.5 9.5l1-2.29C12 6 14 6 14.5 7.21L16 10.5"/>
+          <path d="M14.5 13.5l2.29 1c1.21.5 1.21 2.5 0 3L13.5 19"/>
+          <path d="M5.5 13.5L3.21 12.5C2 12 2 10 3.21 9.5L6.5 8"/>
+          <path d="M10.5 18.5l1 2.29c.5 1.21 2.5 1.21 3 0l1.5-3.29"/>
+        </svg>`,
+        largeArtSvg: `<svg class="w-12 h-12 opacity-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.6 13.11l5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11z"/>
+          <path d="M10.5 9.5l1-2.29C12 6 14 6 14.5 7.21L16 10.5"/>
+          <path d="M14.5 13.5l2.29 1c1.21.5 1.21 2.5 0 3L13.5 19"/>
+          <path d="M5.5 13.5L3.21 12.5C2 12 2 10 3.21 9.5L6.5 8"/>
+          <path d="M10.5 18.5l1 2.29c.5 1.21 2.5 1.21 3 0l1.5-3.29"/>
+        </svg>`,
+        classes: [
+          { id: 'b1', title: '겉바속촉 고메버터 휘낭시에 4종 구움과자', studio: '망원 · 오븐의 온도', rating: '4.9', reviews: 382, price: '48,000원', tag: '🔥 인기' },
+          { id: 'b2', title: '프랑스 정통 바닐라 까눌레 & 마들렌', studio: '성수 · 르 쁘띠 오븐', rating: '4.8', reviews: 158, price: '36,800원', originalPrice: '46,000원', tag: '🏷️ 20% 할인' },
+          { id: 'b3', title: '제철 딸기 생크림 미니 케이크 데코레이션', studio: '신사 · 슈가블룸 베이커리', rating: '4.9', reviews: 271, price: '55,000원', tag: '기념일' }
+        ]
+      }
+    ];
+
+    // 상태 관리
+    let featuredIndex = 0; // 최상단에 살짝 빠져나와 기울어진 대표 카드 인덱스 (정보를 본 카드로 갱신됨)
+    let flippedIndex = null; // null이면 지갑 수납/상단 노출 상태, 숫자(0~3)면 해당 카드 뒷면(인기/할인 클래스) 표시
+    let isInserting = false;
+    let zIndexTimers = {};
+    let savedClassIds = new Set(['p1', 'd1']);
+
+    // 최상단 대표 카드 위치(살짝 빠져나와 기울어짐) 및 나머지 3장의 전면 계단식 Y 좌표
+    const FEATURED_TOP_Y = -68;
+    const FEATURED_TILT_DEG = 2.5;
+    const WALLET_STEP_OFFSETS = [14, 52, 90];
+    // 카드가 지갑 앞으로 나와 뒷면을 보여줄 때의 Y 좌표 및 높이
+    const FLIPPED_PREVIEW_Y = 4;
+    const WALLET_CARD_HEIGHT = 134;
+    const FLIPPED_CARD_HEIGHT = 222;
+    // 지갑 하단 삐져나옴 방지용 클리핑 마스크 (상단 -300px까지 개방하여 최상단 틸트 카드 노출)
+    const WALLET_CLIP_PATH = 'inset(-300px -40px 2px -40px round 0 0 24px 24px)';
+
+    /**
+     * 최상단 대표 카드(featuredIndex)를 제외한 나머지 3장의 전면 계단 슬롯(0, 1, 2) 계산
+     */
+    function getFrontStackSlot(idx) {
+      const remaining = CATEGORIES.map((_, i) => i).filter(i => i !== featuredIndex);
+      return remaining.indexOf(idx);
+    }
+
+    /**
+     * 지갑 내 4장의 카드(앞면 + 뒷면 3D 구조) 초기화 및 렌더링
+     */
+    function initCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '';
+
+      CATEGORIES.forEach((cat, idx) => {
+        const cardEl = document.createElement('div');
+        cardEl.id = `wallet-card-${idx}`;
+        cardEl.dataset.index = idx;
+        cardEl.className = 'spring-card unselected-card absolute left-0 right-0 top-0 h-[134px] rounded-[16px] cursor-pointer';
+
+        // 메탈릭 IC 칩 SVG
+        const icChipSvg = `
+          <svg class="w-[28px] h-[20px] opacity-90" viewBox="0 0 36 26" fill="none">
+            <rect x="0.75" y="0.75" width="34.5" height="24.5" rx="4.25" fill="#E8D5B5" stroke="#B69F7D" stroke-width="1.2"/>
+            <line x1="12" y1="1" x2="12" y2="25" stroke="#B69F7D" stroke-width="1"/>
+            <line x1="24" y1="1" x2="24" y2="25" stroke="#B69F7D" stroke-width="1"/>
+            <line x1="1" y1="9" x2="12" y2="9" stroke="#B69F7D" stroke-width="1"/>
+            <line x1="1" y1="17" x2="12" y2="17" stroke="#B69F7D" stroke-width="1"/>
+            <line x1="24" y1="9" x2="35" y2="9" stroke="#B69F7D" stroke-width="1"/>
+            <line x1="24" y1="17" x2="35" y2="17" stroke="#B69F7D" stroke-width="1"/>
+            <rect x="14.5" y="7" width="7" height="12" rx="1.5" stroke="#B69F7D" stroke-width="1"/>
+          </svg>
+        `;
+
+        cardEl.innerHTML = `
+          <!-- [카드 앞면] 지갑 수납 & 리더기 삽입 시 노출 -->
+          <div class="card-face card-front card-surface px-4 pt-2.5 pb-3 flex flex-col justify-between"
+               style="background-color: ${cat.color}; color: ${cat.textColor};">
+            <!-- 상단 헤더 스트립: 가로 정방향 아이콘 + 카테고리명 -->
+            <div class="h-[24px] flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-2">
+                ${cat.iconSvg}
+                <span class="text-[15.5px] font-extrabold tracking-tight leading-none">${cat.name}</span>
+              </div>
+              <span class="text-[10px] font-bold opacity-80 tracking-wider uppercase">CLASS PASS</span>
+            </div>
+
+            <!-- 카드 중단 디테일: IC칩 & 카테고리 설명 -->
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex flex-col gap-1">
+                ${icChipSvg}
+                <span class="text-[11px] font-semibold opacity-90">${cat.subtitle}</span>
+              </div>
+              <div class="-mr-1">
+                ${cat.largeArtSvg}
+              </div>
+            </div>
+
+            <div class="h-1 shrink-0"></div>
+          </div>
+
+          <!-- [카드 뒷면] 카드 터치 시 앞으로 뒤집혀 인기/할인 클래스 표시 -->
+          <div class="card-face card-back px-3.5 pt-2.5 pb-2.5 flex flex-col justify-between shadow-xl border border-white/40"
+               style="background-color: ${cat.color}; color: ${cat.textColor};">
+            
+            <!-- 뒷면 헤더: 카테고리 이름 + 지갑으로 복귀 안내 -->
+            <div class="flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-1.5">
+                ${cat.iconSvg}
+                <span class="text-[14.5px] font-extrabold tracking-tight">${cat.name}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/15 backdrop-blur-xs flex items-center gap-1">
+                <span>↺</span> 지갑으로
+              </span>
+            </div>
+
+            <!-- 뒷면 콘텐츠: 인기 클래스 & 할인 중인 클래스 2단 카드 -->
+            <div class="flex flex-col gap-1.5 my-auto">
+              
+              <!-- 1. 현재 인기 있는 클래스 -->
+              <div class="bg-white/95 text-charcoal rounded-[11px] px-2.5 py-2 shadow-sm">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="text-[10px] font-extrabold text-coral flex items-center gap-0.5">
+                    <span>🔥</span> 현재 인기 클래스
+                  </span>
+                  <span class="text-[10px] font-bold text-charcoal">
+                    <span class="text-coral">★</span> ${cat.popularClass.rating} <span class="text-subtext font-normal">(${cat.popularClass.reviews})</span>
+                  </span>
+                </div>
+                <p class="text-[12px] font-extrabold text-charcoal truncate leading-tight">
+                  ${cat.popularClass.title}
+                </p>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[10px] font-medium text-subtext truncate max-w-[135px]">${cat.popularClass.studio}</span>
+                  <span class="text-[11.5px] font-extrabold text-charcoal">${cat.popularClass.price}</span>
+                </div>
+              </div>
+
+              <!-- 2. 현재 할인 중인 클래스 -->
+              <div class="bg-white/95 text-charcoal rounded-[11px] px-2.5 py-2 shadow-sm">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="px-1.5 py-[1px] rounded bg-coral/15 text-coral text-[10px] font-extrabold">
+                    🏷️ ${cat.discountClass.discountRate} 할인 중
+                  </span>
+                  <span class="text-[10px] font-semibold text-subtext">특가 혜택</span>
+                </div>
+                <p class="text-[12px] font-extrabold text-charcoal truncate leading-tight">
+                  ${cat.discountClass.title}
+                </p>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[10px] font-medium text-subtext truncate max-w-[105px]">${cat.discountClass.studio}</span>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-subtext line-through">${cat.discountClass.originalPrice}</span>
+                    <span class="text-[11.5px] font-extrabold text-coral">${cat.discountClass.salePrice}</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 하단 조작 힌트 -->
+            <div class="text-center shrink-0">
+              <span class="text-[10px] font-bold opacity-90 tracking-tight">
+                아래로 드래그 또는 리더기 터치 시 전체 목록 ›
+              </span>
+            </div>
+
+          </div>
+        `;
+
+        setupCardInteraction(cardEl, idx);
+        container.appendChild(cardEl);
+      });
+
+      updateAllCardsVisuals(true);
+    }
+
+    /**
+     * 카드 터치(앞/뒷면 플립 토글) 및 드래그(리더기 삽입) 제스처 처리
+     */
+    function setupCardInteraction(cardEl, idx) {
+      let startY = 0;
+      let startX = 0;
+      let currentDeltaY = 0;
+      let currentDeltaX = 0;
+      let hasMoved = false;
+
+      cardEl.addEventListener('pointerdown', (e) => {
+        if (isInserting) return;
+        startY = e.clientY;
+        startX = e.clientX;
+        currentDeltaY = 0;
+        currentDeltaX = 0;
+        hasMoved = false;
+
+        cardEl.setPointerCapture(e.pointerId);
+        cardEl.classList.add('is-dragging');
+      });
+
+      cardEl.addEventListener('pointermove', (e) => {
+        if (!cardEl.hasPointerCapture(e.pointerId) || isInserting) return;
+        const dy = e.clientY - startY;
+        const dx = e.clientX - startX;
+
+        if (Math.abs(dy) > 7 || Math.abs(dx) > 7) {
+          hasMoved = true;
+        }
+
+        // 아래쪽 리더기 방향으로 드래그할 때 실시간 이동 연출
+        if (hasMoved && dy > 0) {
+          currentDeltaY = dy;
+          currentDeltaX = dx * 0.25;
+
+          const container = document.getElementById('cardsContainer');
+          if (container) container.style.clipPath = 'none';
+
+          const isCurrentlyFlipped = (flippedIndex === idx);
+          const isFeaturedTop = (!isCurrentlyFlipped && featuredIndex === idx);
+          const baseY = isCurrentlyFlipped
+            ? FLIPPED_PREVIEW_Y
+            : (isFeaturedTop ? FEATURED_TOP_Y : WALLET_STEP_OFFSETS[getFrontStackSlot(idx)]);
+          const baseRotZ = isCurrentlyFlipped ? -1.5 : (isFeaturedTop ? FEATURED_TILT_DEG : 0);
+          const clampedY = Math.min(baseY + 260, baseY + dy);
+
+          // 드래그 거리에 따라 서서히 앞면 수직 상태(0deg)로 정렬
+          const progress = Math.min(1, dy / 110);
+          const currentRotY = isCurrentlyFlipped ? 180 * (1 - progress) : 0;
+          const currentRotZ = baseRotZ * (1 - progress);
+
+          cardEl.style.zIndex = 28;
+          cardEl.style.transform = `perspective(1000px) translate3d(${currentDeltaX}px, ${clampedY}px, 0) rotateY(${currentRotY}deg) rotateZ(${currentRotZ}deg)`;
+        }
+      });
+
+      cardEl.addEventListener('pointerup', (e) => {
+        if (cardEl.hasPointerCapture(e.pointerId)) {
+          cardEl.releasePointerCapture(e.pointerId);
+        }
+        cardEl.classList.remove('is-dragging');
+
+        if (isInserting) return;
+
+        // 1. 카드를 리더기 방향으로 48px 이상 드래그했다면 카테고리 목록으로 이동 (리더기 삽입)
+        if (hasMoved && currentDeltaY > 48) {
+          insertCardIntoReader(idx);
+          return;
+        }
+
+        // 2. 단순 터치(클릭)일 경우: 카드 뒷면 보기 <-> 지갑으로 복귀 토글
+        if (!hasMoved) {
+          toggleCardFlip(idx);
+        } else {
+          // 드래그 거리가 짧았다면 현재 상태 위치로 복귀
+          updateAllCardsVisuals(true);
+        }
+      });
+    }
+
+    /**
+     * 카드 터치 시 뒷면 보여주기 / 한 번 더 터치 시 최상단(빠져나와 기울어진 위치)으로 복귀
+     */
+    function toggleCardFlip(idx) {
+      if (isInserting) return;
+
+      if (flippedIndex === idx) {
+        // 이미 뒷면이 보이는 카드를 한 번 더 터치 -> 정보를 확인한 카드이므로 최상단 대표 위치로 복귀
+        featuredIndex = idx;
+        flippedIndex = null;
+      } else {
+        // 해당 카드를 지갑 앞으로 꺼내어 뒷면(인기/할인 클래스) 표시 및 최상단 후보로 지정
+        featuredIndex = idx;
+        flippedIndex = idx;
+      }
+
+      updateAllCardsVisuals(false);
+    }
+
+    /**
+     * 모든 카드의 위치, 3D 플립 각도, z-index 및 리더기 안내 상태를 일괄 업데이트
+     */
+    function updateAllCardsVisuals(immediateZ = false) {
+      const container = document.getElementById('cardsContainer');
+      const displayEl = document.getElementById('readerDisplayText');
+      const ledEl = document.getElementById('readerLed');
+      const guideSub = document.getElementById('walletGuideSubtext');
+
+      // 카드가 뒤집혀 펼쳐져 있을 때는 클리핑을 해제하여 뒷면 전체와 그림자가 선명히 보이게 처리
+      if (container) {
+        container.style.clipPath = (flippedIndex === null) ? WALLET_CLIP_PATH : 'none';
+      }
+
+      CATEGORIES.forEach((cat, idx) => {
+        const cardEl = document.getElementById(`wallet-card-${idx}`);
+        if (!cardEl) return;
+
+        clearTimeout(zIndexTimers[idx]);
+
+        if (flippedIndex === idx) {
+          // [1. 활성 뒷면 상태] 지갑 앞면 위로 올라와 180도 회전하며 인기/할인 클래스 노출
+          cardEl.classList.remove('unselected-card');
+          cardEl.style.zIndex = 25;
+          cardEl.style.height = `${FLIPPED_CARD_HEIGHT}px`;
+          cardEl.style.transform = `perspective(1000px) translate3d(0px, ${FLIPPED_PREVIEW_Y}px, 0) rotateY(180deg) rotateZ(-1.5deg)`;
+        } else if (featuredIndex === idx) {
+          // [2. 최상단 대표 카드 상태] 지갑 위쪽으로 살짝 빠져나와 오른쪽으로 기울어진 상태 유지
+          cardEl.classList.remove('unselected-card');
+          cardEl.style.height = `${WALLET_CARD_HEIGHT}px`;
+          cardEl.style.transform = `perspective(1000px) translate3d(0px, ${FEATURED_TOP_Y}px, 0) rotateY(0deg) rotateZ(${FEATURED_TILT_DEG}deg)`;
+
+          if (immediateZ) {
+            cardEl.style.zIndex = 1;
+          } else {
+            // 뒷면에서 앞면으로 돌아오며 최상단 뒤쪽 슬롯으로 쏙 들어가도록 200ms 후 계층 정돈
+            zIndexTimers[idx] = setTimeout(() => {
+              if (flippedIndex !== idx && featuredIndex === idx && !isInserting) {
+                cardEl.style.zIndex = 1;
+              }
+            }, 200);
+          }
+        } else {
+          // [3. 전면 3단 계단 수납 상태] 나머지 3장은 아래쪽 포켓 안에 계단식으로 정돈
+          const slot = getFrontStackSlot(idx);
+          const targetZ = slot + 2; // z-index: 2, 3, 4
+          cardEl.classList.add('unselected-card');
+          cardEl.style.height = `${WALLET_CARD_HEIGHT}px`;
+          cardEl.style.transform = `perspective(1000px) translate3d(0px, ${WALLET_STEP_OFFSETS[slot]}px, 0) rotateY(0deg) rotateZ(0deg)`;
+
+          if (immediateZ) {
+            cardEl.style.zIndex = targetZ;
+          } else {
+            zIndexTimers[idx] = setTimeout(() => {
+              if (flippedIndex !== idx && featuredIndex !== idx && !isInserting) {
+                cardEl.style.zIndex = targetZ;
+              }
+            }, 180);
+          }
+        }
+      });
+
+      // 하단 카드 리더기 및 안내 문구 상태 동기화
+      if (flippedIndex !== null) {
+        const activeCat = CATEGORIES[flippedIndex];
+        displayEl.textContent = `'${activeCat.name}' 리더기 터치 시 목록 이동`;
+        displayEl.classList.remove('text-white/85');
+        displayEl.classList.add('text-white');
+        ledEl.classList.remove('bg-coral/50');
+        ledEl.classList.add('bg-coral', 'led-active');
+        if (guideSub) {
+          guideSub.textContent = '카드를 한 번 더 터치하면 최상단으로 올라갑니다';
+        }
+      } else {
+        const topCat = CATEGORIES[featuredIndex];
+        displayEl.textContent = `'${topCat.name}' 리더기 터치 시 목록 이동`;
+        displayEl.classList.remove('text-white/85');
+        displayEl.classList.add('text-white');
+        ledEl.classList.remove('bg-coral/50');
+        ledEl.classList.add('bg-coral', 'led-active');
+        if (guideSub) {
+          guideSub.textContent = '카드를 터치해 인기·할인 클래스를 확인해보세요';
+        }
+      }
+    }
+
+    /**
+     * 리더기 터치 시: 뒷면 확인 중인 카드 또는 최상단에 나와 있는 대표 카드를 리더기에 삽입
+     */
+    function handleReaderClick() {
+      if (isInserting) return;
+      const targetIdx = (flippedIndex !== null) ? flippedIndex : featuredIndex;
+      insertCardIntoReader(targetIdx);
+    }
+
+    /**
+     * 선택한 카드를 앞면 수직 상태로 정렬해 하단 카드 리더기 슬롯 안으로 삽입 후 목록 이동
+     */
+    function insertCardIntoReader(idx) {
+      if (isInserting) return;
+      isInserting = true;
+      featuredIndex = idx;
+
+      const container = document.getElementById('cardsContainer');
+      if (container) container.style.clipPath = 'none';
+
+      const cardEl = document.getElementById(`wallet-card-${idx}`);
+      const readerEl = document.getElementById('cardReader');
+      const displayEl = document.getElementById('readerDisplayText');
+      const ledEl = document.getElementById('readerLed');
+      const slotGlow = document.getElementById('slotGlow');
+
+      // 리더기 슬롯의 상대적 Y 거리 계산
+      const containerRect = container.getBoundingClientRect();
+      const readerRect = readerEl.getBoundingClientRect();
+      const insertTargetY = (readerRect.top + 14) - containerRect.top;
+
+      // 1단계: 카드 크기를 표준 카드 규격(134px)으로 정돈하며 수직 앞면(0deg)으로 리더기 위까지 이동
+      cardEl.style.zIndex = 30;
+      cardEl.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s ease, opacity 0.25s ease';
+      cardEl.style.height = `${WALLET_CARD_HEIGHT}px`;
+      cardEl.style.transform = `perspective(1000px) translate3d(0px, ${insertTargetY - 22}px, 0) rotateY(0deg) rotateZ(0deg) scale(0.96)`;
+
+      ledEl.classList.remove('bg-coral/50');
+      ledEl.classList.add('bg-coral', 'led-active');
+      displayEl.textContent = `'${CATEGORIES[idx].name}' 카드 인식 중...`;
+
+      // 2단계: 리더기 슬롯 안으로 수직 삽입
+      setTimeout(() => {
+        cardEl.style.transform = `perspective(1000px) translate3d(0px, ${insertTargetY + 20}px, 0) rotateY(0deg) rotateZ(0deg) scale(0.92, 0.65)`;
+        cardEl.style.opacity = '0';
+        slotGlow.style.backgroundColor = '#F27A5E';
+        slotGlow.style.boxShadow = '0 0 10px #F27A5E';
+      }, 280);
+
+      // 3단계: 인식 완료 표시 후 해당 카테고리 클래스 목록 페이지로 이동
+      setTimeout(() => {
+        ledEl.classList.add('led-success');
+        displayEl.textContent = '인식 완료! 클래스 이동 중...';
+      }, 560);
+
+      setTimeout(() => {
+        openCategoryClassList(idx);
+        resetCardAndReaderState();
+      }, 1060);
+    }
+
+    /**
+     * 카드 및 리더기 초기 상태로 조용히 복구
+     */
+    function resetCardAndReaderState() {
+      const ledEl = document.getElementById('readerLed');
+      const slotGlow = document.getElementById('slotGlow');
+
+      isInserting = false;
+      flippedIndex = null;
+      ledEl.classList.remove('led-success');
+      slotGlow.style.backgroundColor = 'transparent';
+      slotGlow.style.boxShadow = 'none';
+
+      CATEGORIES.forEach((_, idx) => {
+        const cardEl = document.getElementById(`wallet-card-${idx}`);
+        if (cardEl) {
+          cardEl.style.opacity = '1';
+          cardEl.style.transition = 'transform 0.54s cubic-bezier(0.32, 1.32, 0.52, 1), height 0.46s cubic-bezier(0.32, 1.28, 0.52, 1), box-shadow 0.35s ease, filter 0.2s ease, opacity 0.28s ease';
+        }
+      });
+
+      updateAllCardsVisuals(true);
+    }
+
+    /**
+     * 선택한 카테고리의 원데이 클래스 목록 뷰 열기
+     */
+    function openCategoryClassList(idx) {
+      const category = CATEGORIES[idx];
+      const walletView = document.getElementById('view-wallet');
+      const listView = document.getElementById('view-class-list');
+      const badge = document.getElementById('categoryBadge');
+      const title = document.getElementById('categoryListTitle');
+      const sub = document.getElementById('categoryListSub');
+      const listContainer = document.getElementById('classCardsList');
+
+      badge.textContent = category.name;
+      badge.style.backgroundColor = category.color;
+      badge.style.color = category.textColor;
+
+      title.textContent = `인기 ${category.name} 원데이 클래스`;
+      sub.textContent = category.subtitle;
+
+      listContainer.innerHTML = category.classes.map(cls => {
+        const isSaved = savedClassIds.has(cls.id);
+        const priceHtml = cls.originalPrice
+          ? `<div class="flex items-center gap-1.5">
+               <span class="text-[12px] text-subtext line-through">${cls.originalPrice}</span>
+               <span class="text-[15px] font-extrabold text-coral">${cls.price}</span>
+             </div>`
+          : `<span class="text-[15px] font-extrabold text-charcoal">${cls.price}</span>`;
+
+        return `
+          <article class="bg-white rounded-[20px] p-4 shadow-sm border border-black/[0.04] transition hover:shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-1.5 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold" style="background-color: ${category.color}28; color: #222222;">
+                    ${cls.tag}
+                  </span>
+                  <span class="text-[11.5px] font-medium text-subtext">${cls.studio}</span>
+                </div>
+                <h3 class="text-[15.5px] font-bold text-charcoal leading-snug">${cls.title}</h3>
+              </div>
+
+              <!-- 찜 하트 버튼 -->
+              <button onclick="toggleBookmark('${cls.id}', this)" aria-label="찜하기" class="p-1.5 -mr-1 -mt-1 rounded-full hover:bg-cream transition">
+                <svg class="w-5 h-5 ${isSaved ? 'text-coral fill-coral' : 'text-subtext'}" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-black/5 flex items-center justify-between">
+              <div class="flex items-center gap-1 text-[12.5px]">
+                <span class="text-coral">★</span>
+                <span class="font-bold text-charcoal">${cls.rating}</span>
+                <span class="text-subtext">(${cls.reviews})</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                ${priceHtml}
+                <button onclick="showToast('클래스 예약 화면으로 이동합니다')" class="px-3 py-1.5 rounded-xl bg-charcoal text-white text-[12px] font-bold hover:bg-coral transition">
+                  예약하기
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      walletView.classList.add('hidden');
+      listView.classList.remove('hidden');
+    }
+
+    /**
+     * 지갑 홈 화면으로 복귀
+     */
+    function returnToWallet() {
+      document.getElementById('view-class-list').classList.add('hidden');
+      document.getElementById('view-wallet').classList.remove('hidden');
+      resetCardAndReaderState();
+    }
+
+    function resetToHome() {
+      switchTab('wallet');
+      returnToWallet();
+    }
+
+    /**
+     * 하단 내비게이션 탭 전환
+     */
+    function switchTab(tabName) {
+      const views = ['wallet', 'class-list', 'nearby', 'saved', 'my'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      if (tabName === 'saved') {
+        renderSavedTab();
+      }
+
+      // 하단 탭 활성 색상 업데이트
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        const label = btn.querySelector('span');
+        if (isTarget) {
+          btn.classList.remove('text-subtext');
+          btn.classList.add('text-coral');
+          if (label) {
+            label.classList.remove('font-semibold');
+            label.classList.add('font-bold');
+          }
+        } else {
+          btn.classList.remove('text-coral');
+          btn.classList.add('text-subtext');
+          if (label) {
+            label.classList.remove('font-bold');
+            label.classList.add('font-semibold');
+          }
+        }
+      });
+    }
+
+    /**
+     * 찜 토글 및 찜 탭 렌더링
+     */
+    function toggleBookmark(classId, btnEl) {
+      const svg = btnEl.querySelector('svg');
+      if (savedClassIds.has(classId)) {
+        savedClassIds.delete(classId);
+        svg.classList.remove('text-coral', 'fill-coral');
+        svg.classList.add('text-subtext');
+        svg.setAttribute('fill', 'none');
+        showToast('찜 목록에서 해제되었습니다');
+      } else {
+        savedClassIds.add(classId);
+        svg.classList.remove('text-subtext');
+        svg.classList.add('text-coral', 'fill-coral');
+        svg.setAttribute('fill', 'currentColor');
+        showToast('찜 목록에 저장되었습니다');
+      }
+    }
+
+    function renderSavedTab() {
+      const container = document.getElementById('savedListContainer');
+      const allClasses = CATEGORIES.flatMap(c => c.classes.map(cls => ({ ...cls, catName: c.name, catColor: c.color })));
+      const savedItems = allClasses.filter(c => savedClassIds.has(c.id));
+
+      if (savedItems.length === 0) {
+        container.innerHTML = `
+          <div class="h-48 flex flex-col items-center justify-center text-center">
+            <p class="text-[14px] font-semibold text-subtext">아직 찜한 클래스가 없어요</p>
+            <button onclick="switchTab('wallet')" class="mt-3 px-4 py-2 rounded-full bg-coral text-white text-[12.5px] font-bold">카드로 클래스 찾기</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = savedItems.map(item => `
+        <div class="p-4 rounded-[18px] bg-white shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md" style="background-color: ${item.catColor}35; color: #222222;">${item.catName}</span>
+            <h3 class="text-[14.5px] font-bold text-charcoal mt-1.5">${item.title}</h3>
+            <p class="text-[12px] text-subtext mt-0.5">${item.studio} · <strong class="text-charcoal">${item.price}</strong></p>
+          </div>
+          <button onclick="showToast('예약 페이지로 이동합니다')" class="px-3 py-2 rounded-xl bg-cream text-charcoal text-[12px] font-bold hover:bg-coral hover:text-white transition shrink-0">
+            예약
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 검색 오버레이 제어
+     */
+    function toggleSearchOverlay(show) {
+      const overlay = document.getElementById('searchOverlay');
+      const input = document.getElementById('searchInput');
+      if (show) {
+        overlay.classList.remove('hidden');
+        input.value = '';
+        filterSearchResults('');
+        setTimeout(() => input.focus(), 50);
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function quickSearch(keyword) {
+      const input = document.getElementById('searchInput');
+      input.value = keyword;
+      filterSearchResults(keyword);
+    }
+
+    function filterSearchResults(query) {
+      const container = document.getElementById('searchResultsList');
+      const allClasses = CATEGORIES.flatMap((c, idx) => c.classes.map(cls => ({ ...cls, catName: c.name, catColor: c.color, catIdx: idx })));
+      const q = query.trim().toLowerCase();
+
+      const filtered = q
+        ? allClasses.filter(c => c.title.toLowerCase().includes(q) || c.catName.includes(q) || c.studio.includes(q))
+        : allClasses.slice(0, 4);
+
+      container.innerHTML = filtered.map(item => `
+        <div onclick="toggleSearchOverlay(false); openCategoryClassList(${item.catIdx});" class="p-3.5 rounded-[16px] bg-white shadow-sm flex items-center justify-between cursor-pointer hover:bg-white/80 transition">
+          <div>
+            <span class="text-[11px] font-bold text-coral">${item.catName}</span>
+            <h4 class="text-[14px] font-bold text-charcoal mt-0.5">${item.title}</h4>
+            <span class="text-[11.5px] text-subtext">${item.studio}</span>
+          </div>
+          <span class="text-[13.5px] font-extrabold text-charcoal">${item.price}</span>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 토스트 메시지 표시
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    // 앱 초기화 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      initCards();
+    });
+  </script>
+</body>
+</html>
