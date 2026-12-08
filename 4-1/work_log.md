@@ -6,9 +6,9 @@
 
 | 버전 | 변경 이유 | 결과물 |
 |:-:|---|---|
-| [v1](#v1) | 최초 시안 | [ui_v1.png](ui_v1.png) |
-| [v2](#v2) | 복잡한 첫 화면을 심플하고 인터랙티브한 UI로 개선 | [ui_v2.png](ui_v2.png) |
-| [v3](#v3) | 레퍼런스를 영상으로 다시 첨부하고, 보기 편하고 직관적인 UI로 개선 | [ui_v3.png](ui_v3.png), [mainpage_ui.html](mainpage_ui.html) |
+| [v1](#v1) | 최초 시안 | [ui_v1.png](변경%20사항%20사진/ui_v1.png) |
+| [v2](#v2) | 복잡한 첫 화면을 심플하고 인터랙티브한 UI로 개선 | [ui_v2.png](변경%20사항%20사진/ui_v2.png) |
+| [v3](#v3) | 레퍼런스를 영상으로 다시 첨부하고, 보기 편하고 직관적인 UI로 개선 | [ui_v3.png](변경%20사항%20사진/ui_v3.png), [mainpage_ui.html](프로토타입/mainpage_ui.html) |
 
 ---
 
@@ -20,7 +20,7 @@
 원데이 클래스 앱 메인 페이지 이미지 만들어줘. 코드는 작성하지마.
 ```
 
-**결과:** [ui_v1.png](ui_v1.png)
+**결과:** [ui_v1.png](변경%20사항%20사진/ui_v1.png)
 
 ---
 
@@ -49,7 +49,7 @@
 휴대폰 기기 프레임, 손, 배경 없이 화면만 보여줘. 코드 없이 이미지만 만들어..
 ```
 
-**결과:** [ui_v2.png](ui_v2.png)
+**결과:** [ui_v2.png](변경%20사항%20사진/ui_v2.png)
 
 ---
 
@@ -117,9 +117,9 @@
 간격은 일정하게, 정렬은 정확하게, 드리블 수준의 UI 품질로.일정하게, 정렬은 정확하게, 드리블 수준의 UI 품질로.
 ```
 
-**결과:** [ui_v3.png](ui_v3.png), [mainpage_ui.html](mainpage_ui.html)
+**결과:** [ui_v3.png](변경%20사항%20사진/ui_v3.png), [mainpage_ui.html](프로토타입/mainpage_ui.html)
 
-**HTML 정리:** 메인 페이지 내용을 정리해 [mainpage_ui.html](mainpage_ui.html)로 작성했습니다.
+**HTML 정리:** 메인 페이지 내용을 정리해 [mainpage_ui.html](프로토타입/mainpage_ui.html)로 작성했습니다.
 
 ---
 
@@ -127,9 +127,9 @@
 
 | 버전 | 변경 이유 | 결과물 |
 |:-:|---|---|
-| [v1](#v1-1) | 최초 시안 | [list_ui_v1.png](list_ui_v1.png) |
-| [v2](#v2-1) | 카드 영역 침범, 메인 페이지와의 불일치, 정보 중복, 예약 기능 부재 개선 | [list_ui_v2.png](list_ui_v2.png) |
-| [v3](#v3-1) | 불필요한 여백을 줄이고, 사라진 정렬 기능을 다시 추가 | [list_ui_v3.png](list_ui_v3.png) |
+| [v1](#v1-1) | 최초 시안 | [list_ui_v1.png](변경%20사항%20사진/list_ui_v1.png) |
+| [v2](#v2-1) | 카드 영역 침범, 메인 페이지와의 불일치, 정보 중복, 예약 기능 부재 개선 | [list_ui_v2.png](변경%20사항%20사진/list_ui_v2.png) |
+| [v3](#v3-1) | 불필요한 여백을 줄이고, 사라진 정렬 기능을 다시 추가 | [list_ui_v3.png](변경%20사항%20사진/list_ui_v3.png) |
 
 ---
 
@@ -178,7 +178,7 @@
 간격은 일정하게, 정렬은 정확하게, 드리블 수준의 UI 품질로.
 ```
 
-**결과:** [list_ui_v1.png](list_ui_v1.png)
+**결과:** [list_ui_v1.png](변경%20사항%20사진/list_ui_v1.png)
 
 ---
 
@@ -232,7 +232,7 @@
   - 화면 위에 떠 있는 공유, 복사, 다운로드 버튼 같은 요소 없이 앱 화면만
 ```
 
-**결과:** [list_ui_v2.png](list_ui_v2.png)
+**결과:** [list_ui_v2.png](변경%20사항%20사진/list_ui_v2.png)
 
 ---
 
@@ -252,7 +252,7 @@
 전체, 가격순, 거리순 (낮은, 높은 선택은 화살표로 표시) 칩을 가로 한줄로
 ```
 
-**결과:** [list_ui_v3.png](list_ui_v3.png)
+**결과:** [list_ui_v3.png](변경%20사항%20사진/list_ui_v3.png)
 
 ---
 
@@ -260,7 +260,7 @@
 
 | 버전 | 변경 이유 | 결과물 |
 |:-:|---|---|
-| [v1](#v1-2) | 최초 시안 | [detail_ui_v1.png](detail_ui_v1.png) |
+| [v1](#v1-2) | 최초 시안 | [detail_ui_v1.png](변경%20사항%20사진/detail_ui_v1.png) |
 
 ---
 
@@ -307,7 +307,7 @@
 본문은 짧게 유지하고, 간격은 일정하게, 정렬은 정확하게, 드리블 수준의 UI 품질로.
 ```
 
-**결과:** [detail_ui_v1.png](detail_ui_v1.png)
+**결과:** [detail_ui_v1.png](변경%20사항%20사진/detail_ui_v1.png)
 
 ---
 
@@ -315,16 +315,16 @@
 
 | 버전 | 변경 이유 | 결과물 |
 |:-:|---|---|
-| v1 | 최초 시안 | [prototype_v1.html](prototype_v1.html) |
-| v2 | 페이지가 넘어갈 때의 애니메이션 기능 추가 | [prototype_v2.html](prototype_v2.html) |
+| v1 | 최초 시안 | [prototype_v1.html](프로토타입/prototype_v1.html) |
+| v2 | 페이지가 넘어갈 때의 애니메이션 기능 추가 | [prototype_v2.html](프로토타입/prototype_v2.html) |
 
 ---
 
 ### v1
 
-메인, 목록, 상세 페이지 내용을 합쳐 [prototype_v1.html](prototype_v1.html)로 만들었습니다.
+메인, 목록, 상세 페이지 내용을 합쳐 [prototype_v1.html](프로토타입/prototype_v1.html)로 만들었습니다.
 
-**결과:** [prototype_v1.html](prototype_v1.html)
+**결과:** [prototype_v1.html](프로토타입/prototype_v1.html)
 
 ---
 
@@ -336,5 +336,5 @@
 
 해당 애니메이션 기능을 추가해 프로토타입 버전 2를 만들었습니다.
 
-**결과:** [prototype_v2.html](prototype_v2.html)
+**결과:** [prototype_v2.html](프로토타입/prototype_v2.html)
 
